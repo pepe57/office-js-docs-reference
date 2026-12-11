@@ -1,6 +1,6 @@
 ### YamlMime:TSType
 name: Word.SensitivityLabelAbacAttributeValue
-uid: word!Word.SensitivityLabelAbacAttributeValue:class
+uid: word!Word.SensitivityLabelAbacAttributeValue:interface
 package: word!
 fullName: Word.SensitivityLabelAbacAttributeValue
 summary: Represents a single attribute-based access control (ABAC) attribute value for a sensitivity label.
@@ -12,23 +12,83 @@ remarks: |-
   - [Word.SensitivityLabelAbacAttribute](/javascript/api/word/word.sensitivitylabelabacattribute): [values](/javascript/api/word/word.sensitivitylabelabacattribute#word-word-sensitivitylabelabacattribute-values-member)
   - [Word.SensitivityLabelDetails](/javascript/api/word/word.sensitivitylabeldetails): [abacAttributeValues](/javascript/api/word/word.sensitivitylabeldetails#word-word-sensitivitylabeldetails-abacattributevalues-member)
 
+  #### Examples
+
+  ```TypeScript
+  // Link to full sample: https://raw.githubusercontent.com/OfficeDev/office-js-snippets/prod/samples/word/99-preview-apis/manage-sensitivity-labels.yaml
+
+  await Word.run(async (context) => {
+    // Get the sensitivity label currently applied to the document.
+    const wordDocument: Word.Document = context.document;
+    const documentLabel: Word.SensitivityLabel = wordDocument.sensitivityLabel;
+
+    const currentLabel: Word.SensitivityLabelDetails = documentLabel.getCurrentOrNullObject();
+    // Load the properties of the label currently applied to the document.
+    currentLabel.load(
+      "color,id,isAbacAttributesRequired,isAbacEnabled,isEnabled,name,order,protectionType,siteId,tooltip"
+    );
+
+    await context.sync();
+    if (currentLabel.isNullObject) {
+      console.log("The document doesn't have a sensitivity label.");
+      return;
+    }
+
+    // Load ABAC values when supported.
+    let abacAttributeValues: Word.SensitivityLabelAbacAttributeValue[] = [];
+    const isAbacEnabled = currentLabel.isAbacEnabled;
+    if (isAbacEnabled) {
+      currentLabel.load("abacAttributeValues");
+      await context.sync();
+
+      abacAttributeValues = currentLabel.abacAttributeValues;
+    }
+
+    // Display the loaded properties of the current label.
+    const attributeValues = abacAttributeValues.length
+      ? abacAttributeValues
+          .map(
+            (attributeValue: Word.SensitivityLabelAbacAttributeValue) =>
+              `${attributeValue.displayName} (ID: ${attributeValue.id}, order: ${attributeValue.displayOrder}, active: ${attributeValue.isActive ? "Yes" : "No"})`
+          )
+          .join(", ")
+      : "None";
+    let protectionDescription: string;
+    switch (currentLabel.protectionType) {
+      case Word.SensitivityLabelProtectionType.adminDefined:
+        protectionDescription = "Defined by an administrator";
+        break;
+      case Word.SensitivityLabelProtectionType.userDefined:
+        protectionDescription = "Defined by the user";
+        break;
+      case Word.SensitivityLabelProtectionType.noProtection:
+        protectionDescription = "No protection";
+        break;
+      default:
+        protectionDescription = `Unknown (${currentLabel.protectionType})`;
+        break;
+    }
+
+    console.log(
+      `Current document sensitivity label:\n\n${currentLabel.name}\n` +
+      `  ID: ${currentLabel.id}\n` +
+      `  Site ID: ${currentLabel.siteId}\n` +
+      `  Tooltip: ${currentLabel.tooltip}\n` +
+      `  Color: ${currentLabel.color}\n` +
+      `  Enabled: ${currentLabel.isEnabled ? "Yes" : "No"}\n` +
+      `  Display order: ${currentLabel.order}\n` +
+      `  ABAC enabled: ${currentLabel.isAbacEnabled ? "Yes" : "No"}\n` +
+      `  ABAC attributes required: ${currentLabel.isAbacAttributesRequired ? "Yes" : "No"}\n` +
+      `  ABAC attribute values: ${attributeValues}\n` +
+      `  Protection type: ${protectionDescription}`
+    );
+  });
+  ```
+
 isPreview: true
 isDeprecated: false
-type: class
+type: interface
 properties:
-  - name: context
-    uid: word!Word.SensitivityLabelAbacAttributeValue#context:member
-    package: word!
-    fullName: context
-    summary: The request context associated with the object. This connects the add-in's process to the Office host application's process.
-    remarks: ''
-
-    isPreview: true
-    isDeprecated: false
-    syntax:
-      content: 'context: RequestContext;'
-      return:
-        type: <xref uid="word!Word.RequestContext:class" />
   - name: displayName
     uid: word!Word.SensitivityLabelAbacAttributeValue#displayName:member
     package: word!
@@ -39,7 +99,7 @@ properties:
     isPreview: true
     isDeprecated: false
     syntax:
-      content: 'readonly displayName: string;'
+      content: 'displayName: string;'
       return:
         type: string
   - name: displayOrder
@@ -52,7 +112,7 @@ properties:
     isPreview: true
     isDeprecated: false
     syntax:
-      content: 'readonly displayOrder: number;'
+      content: 'displayOrder: number;'
       return:
         type: number
   - name: id
@@ -65,7 +125,7 @@ properties:
     isPreview: true
     isDeprecated: false
     syntax:
-      content: 'readonly id: string;'
+      content: 'id: string;'
       return:
         type: string
   - name: isActive
@@ -78,84 +138,6 @@ properties:
     isPreview: true
     isDeprecated: false
     syntax:
-      content: 'readonly isActive: boolean;'
+      content: 'isActive: boolean;'
       return:
         type: boolean
-methods:
-  - name: load(options)
-    uid: word!Word.SensitivityLabelAbacAttributeValue#load:member(1)
-    package: word!
-    fullName: load(options)
-    summary: Queues up a command to load the specified properties of the object. You must call `context.sync()` before reading the properties.
-    remarks: ''
-
-    isPreview: true
-    isDeprecated: false
-    syntax:
-      content: 'load(options?: Word.Interfaces.SensitivityLabelAbacAttributeValueLoadOptions): Word.SensitivityLabelAbacAttributeValue;'
-      parameters:
-        - id: options
-          description: Provides options for which properties of the object to load.
-          type: <xref uid="word!Word.Interfaces.SensitivityLabelAbacAttributeValueLoadOptions:interface" />
-      return:
-        type: <xref uid="word!Word.SensitivityLabelAbacAttributeValue:class" />
-        description: ''
-  - name: load(propertyNames)
-    uid: word!Word.SensitivityLabelAbacAttributeValue#load:member(2)
-    package: word!
-    fullName: load(propertyNames)
-    summary: Queues up a command to load the specified properties of the object. You must call `context.sync()` before reading the properties.
-    remarks: ''
-
-    isPreview: true
-    isDeprecated: false
-    syntax:
-      content: 'load(propertyNames?: string | string[]): Word.SensitivityLabelAbacAttributeValue;'
-      parameters:
-        - id: propertyNames
-          description: A comma-delimited string or an array of strings that specify the properties to load.
-          type: string | string[]
-      return:
-        type: <xref uid="word!Word.SensitivityLabelAbacAttributeValue:class" />
-        description: ''
-  - name: load(propertyNamesAndPaths)
-    uid: word!Word.SensitivityLabelAbacAttributeValue#load:member(3)
-    package: word!
-    fullName: load(propertyNamesAndPaths)
-    summary: Queues up a command to load the specified properties of the object. You must call `context.sync()` before reading the properties.
-    remarks: ''
-
-    isPreview: true
-    isDeprecated: false
-    syntax:
-      content: |-
-        load(propertyNamesAndPaths?: {
-                    select?: string;
-                    expand?: string;
-                }): Word.SensitivityLabelAbacAttributeValue;
-      parameters:
-        - id: propertyNamesAndPaths
-          description: '`propertyNamesAndPaths.select` is a comma-delimited string that specifies the properties to load, and `propertyNamesAndPaths.expand` is a comma-delimited string that specifies the navigation properties to load.'
-          type: |-
-            {
-                        select?: string;
-                        expand?: string;
-                    }
-      return:
-        type: <xref uid="word!Word.SensitivityLabelAbacAttributeValue:class" />
-        description: ''
-  - name: toJSON()
-    uid: word!Word.SensitivityLabelAbacAttributeValue#toJSON:member(1)
-    package: word!
-    fullName: toJSON()
-    summary: Overrides the JavaScript `toJSON()` method in order to provide more useful output when an API object is passed to `JSON.stringify()`<!-- -->. (`JSON.stringify`<!-- -->, in turn, calls the `toJSON` method of the object that's passed to it.) Whereas the original `Word.SensitivityLabelAbacAttributeValue` object is an API object, the `toJSON` method returns a plain JavaScript object (typed as `Word.Interfaces.SensitivityLabelAbacAttributeValueData`<!-- -->) that contains shallow copies of any loaded child properties from the original object.
-    remarks: ''
-
-    isPreview: true
-    isDeprecated: false
-    syntax:
-      content: 'toJSON(): Word.Interfaces.SensitivityLabelAbacAttributeValueData;'
-      return:
-        type: <xref uid="word!Word.Interfaces.SensitivityLabelAbacAttributeValueData:interface" />
-        description: ''
-extends: <xref uid="office!OfficeExtension.ClientObject:class" />
